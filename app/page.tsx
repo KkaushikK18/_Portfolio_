@@ -1,5 +1,6 @@
 import Image from "next/image"
 import { ArrowDownRight, ArrowRight, ArrowUpRight } from "lucide-react"
+import { GitHubActivity } from "@/components/github-activity"
 import { CopyEmailButton, SectionNavigation } from "@/components/portfolio-interactions"
 import {
   contactLinks,
@@ -281,6 +282,7 @@ export default function Home() {
               <ProjectCard project={project} key={project.number} />
             ))}
           </div>
+          <GitHubActivity />
         </section>
 
         <section className="recognition-section section-block" id="recognition" aria-labelledby="recognition-title">

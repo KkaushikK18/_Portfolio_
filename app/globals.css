@@ -491,6 +491,165 @@
   margin-bottom: 1.4rem;
 }
 
+.github-activity {
+  --contribution-gap: clamp(1px, 0.22vw, 3px);
+  margin-top: 2.75rem;
+  padding-top: 1.35rem;
+  border-top: 1px solid var(--border);
+}
+
+.github-activity__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.8rem 1.25rem;
+}
+
+.github-activity__header .eyebrow {
+  margin-bottom: 0.35rem;
+}
+
+.github-activity__title {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.82rem;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.github-activity__link {
+  display: inline-flex;
+  min-height: 1.8rem;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--muted-foreground);
+  font-size: 0.73rem;
+  transition: color 180ms ease;
+}
+
+.github-activity__link svg {
+  flex: 0 0 auto;
+  transition: transform 180ms ease;
+}
+
+.github-activity__link:hover,
+.github-activity__link:focus-visible {
+  color: var(--foreground);
+}
+
+.github-activity__link:hover svg,
+.github-activity__link:focus-visible svg {
+  transform: translate(2px, -2px);
+}
+
+.github-activity__figure {
+  min-width: 0;
+  margin: 1.05rem 0 0;
+}
+
+.github-activity__months,
+.github-activity__calendar {
+  display: grid;
+  grid-template-columns: repeat(53, minmax(0, 1fr));
+  column-gap: var(--contribution-gap);
+  min-width: 0;
+}
+
+.github-activity__months {
+  min-height: 0.9rem;
+  margin-bottom: 0.35rem;
+  overflow: hidden;
+}
+
+.github-activity__month {
+  grid-row: 1;
+  overflow: visible;
+  color: var(--muted-foreground);
+  font-family: var(--font-mono);
+  font-size: 0.54rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.github-activity__month:last-child {
+  justify-self: end;
+  text-align: right;
+}
+
+.github-activity__calendar {
+  align-items: start;
+  row-gap: 0;
+}
+
+.github-activity__week {
+  display: grid;
+  min-width: 0;
+  grid-template-rows: repeat(7, minmax(0, 1fr));
+  row-gap: var(--contribution-gap);
+}
+
+.github-activity__day {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in oklch, var(--border), transparent 22%);
+  border-radius: 1px;
+  background: oklch(0.205 0 0);
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.github-activity__day[data-level="1"] {
+  background: oklch(0.32 0 0);
+}
+
+.github-activity__day[data-level="2"] {
+  background: oklch(0.45 0 0);
+}
+
+.github-activity__day[data-level="3"] {
+  background: oklch(0.6 0 0);
+}
+
+.github-activity__day[data-level="4"] {
+  background: oklch(0.76 0 0);
+}
+
+.github-activity__day[data-outside-range="true"] {
+  visibility: hidden;
+}
+
+.github-activity__caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem 1rem;
+  margin-top: 0.75rem;
+  color: var(--muted-foreground);
+  font-family: var(--font-mono);
+  font-size: 0.61rem;
+  line-height: 1.5;
+}
+
+.github-activity__legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  white-space: nowrap;
+}
+
+.github-activity__legend-day {
+  width: 0.62rem;
+}
+
+.github-activity__unavailable {
+  margin: 1rem 0 0;
+  color: var(--muted-foreground);
+  font-size: 0.78rem;
+  line-height: 1.6;
+}
+
 .project-card {
   padding-block: 2.25rem;
   border-top: 1px solid var(--border);
