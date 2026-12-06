@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-labelledby="title description">
+  <title id="title">Kaushik Kumar — AI/ML and Software Engineering</title>
+  <desc id="description">A dark editorial portfolio introduction with restrained typography and subtle linework.</desc>
+  <rect width="1200" height="630" fill="#111" />
+  <path d="M72 86H1128M72 544H1128" stroke="#3b3b3b" stroke-width="1" />
+  <text x="74" y="132" fill="#aaa" font-family="ui-monospace, monospace" font-size="15" letter-spacing="3">PORTFOLIO · CHENNAI, INDIA</text>
+  <text x="70" y="306" fill="#f1f1f1" font-family="Inter, Arial, sans-serif" font-size="92" font-weight="300" letter-spacing="-5">Kaushik Kumar</text>
+  <text x="76" y="376" fill="#c5c5c5" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="400">Building practical AI systems, from models to usable products.</text>
+  <text x="76" y="488" fill="#888" font-family="ui-monospace, monospace" font-size="17" letter-spacing="2">MACHINE LEARNING  /  GENERATIVE AI  /  SOFTWARE ENGINEERING</text>
+  <circle cx="1090" cy="112" r="5" fill="#bdbdbd" />
+</svg>

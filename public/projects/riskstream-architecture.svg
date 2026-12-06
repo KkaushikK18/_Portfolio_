@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540" role="img" aria-labelledby="title description">
+  <title id="title">RiskStream system map</title>
+  <desc id="description">A project architecture illustration showing transaction data validation and point-in-time features feeding model training, then a locally runnable FastAPI scoring and observability path.</desc>
+  <rect width="1200" height="540" fill="#111214"/>
+  <path d="M32 76H1168M32 266H1168" stroke="#34363a"/>
+  <text x="40" y="48" fill="#f1f1f1" font-family="monospace" font-size="14" letter-spacing="3">RISKSTREAM / SYSTEM MAP</text>
+  <text x="40" y="102" fill="#929499" font-family="monospace" font-size="11" letter-spacing="2">OFFLINE DATA + MODEL LIFECYCLE</text>
+  <g fill="#17181b" stroke="#46484d">
+    <rect x="40" y="125" width="190" height="104" rx="2"/>
+    <rect x="270" y="125" width="190" height="104" rx="2"/>
+    <rect x="500" y="125" width="190" height="104" rx="2"/>
+    <rect x="730" y="125" width="190" height="104" rx="2"/>
+    <rect x="960" y="125" width="190" height="104" rx="2"/>
+  </g>
+  <g fill="#f1f1f1" font-family="sans-serif" font-size="16" font-weight="500">
+    <text x="58" y="164">Transaction data</text>
+    <text x="288" y="164">Validate + split</text>
+    <text x="518" y="164">Point-in-time</text>
+    <text x="518" y="188">features</text>
+    <text x="748" y="164">Train + evaluate</text>
+    <text x="978" y="164">Versioned model</text>
+    <text x="978" y="188">bundle</text>
+  </g>
+  <g fill="#929499" font-family="monospace" font-size="11">
+    <text x="58" y="202">PaySim · IEEE-CIS</text>
+    <text x="288" y="202">chronological</text>
+    <text x="748" y="202">calibration · MLflow</text>
+  </g>
+  <g stroke="#77797e" stroke-width="1.5" fill="none">
+    <path d="M230 177h29m-7-7 7 7-7 7"/>
+    <path d="M460 177h29m-7-7 7 7-7 7"/>
+    <path d="M690 177h29m-7-7 7 7-7 7"/>
+    <path d="M920 177h29m-7-7 7 7-7 7"/>
+  </g>
+  <text x="40" y="296" fill="#929499" font-family="monospace" font-size="11" letter-spacing="2">LOCAL SERVING + OBSERVABILITY ENVIRONMENT</text>
+  <g fill="#17181b" stroke="#46484d">
+    <rect x="40" y="322" width="190" height="104" rx="2"/>
+    <rect x="270" y="322" width="190" height="104" rx="2"/>
+    <rect x="500" y="322" width="190" height="104" rx="2"/>
+    <rect x="730" y="322" width="190" height="104" rx="2"/>
+    <rect x="960" y="322" width="190" height="104" rx="2"/>
+  </g>
+  <g fill="#f1f1f1" font-family="sans-serif" font-size="16" font-weight="500">
+    <text x="58" y="362">FastAPI scoring</text>
+    <text x="288" y="362">PostgreSQL</text>
+    <text x="518" y="362">Redis</text>
+    <text x="748" y="362">Redpanda</text>
+    <text x="978" y="362">Prometheus</text>
+    <text x="978" y="386">+ Grafana</text>
+  </g>
+  <g fill="#929499" font-family="monospace" font-size="11">
+    <text x="58" y="400">model inference</text>
+    <text x="288" y="400">history · decisions</text>
+    <text x="518" y="400">online features</text>
+    <text x="748" y="400">event stream</text>
+  </g>
+  <g stroke="#77797e" stroke-width="1.5" fill="none">
+    <path d="M230 374h29m-7-7 7 7-7 7"/>
+    <path d="M460 374h29m-7-7 7 7-7 7"/>
+    <path d="M690 374h29m-7-7 7 7-7 7"/>
+    <path d="M920 374h29m-7-7 7 7-7 7"/>
+  </g>
+  <text x="40" y="490" fill="#929499" font-family="monospace" font-size="12">Docker Compose · local engineering environment · not a live payment-processing deployment</text>
+</svg>

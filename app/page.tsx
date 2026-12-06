@@ -1,479 +1,335 @@
-"use client"
+import Image from "next/image"
+import { ArrowDownRight, ArrowRight, ArrowUpRight } from "lucide-react"
+import { CopyEmailButton, SectionNavigation } from "@/components/portfolio-interactions"
+import {
+  contactLinks,
+  education,
+  emailAddress,
+  experience,
+  focusGroups,
+  now,
+  projects,
+  recognition,
+  resumePath,
+} from "@/lib/portfolio-data"
+import type { Project, ProjectVisual } from "@/lib/portfolio-data"
 
-import Link from "next/link"
-import { useEffect, useRef, useState } from "react"
-import { ExternalLink } from "lucide-react";
-
-export default function Home() {
-  const [isDark, setIsDark] = useState(true)
-  const [activeSection, setActiveSection] = useState("")
-  const sectionsRef = useRef<(HTMLElement | null)[]>([])
-
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", isDark)
-  }, [isDark])
-
-  useEffect(() => {
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("animate-fade-in-up")
-          // Ensure opacity is reset on mobile
-          entry.target.style.opacity = "1"
-          setActiveSection(entry.target.id)
-        }
-      })
-    },
-    { 
-      threshold: window.innerWidth < 768 ? 0.1 : 0.3, 
-      rootMargin: "0px 0px -10% 0px" 
-    },
+function SectionLabel({ number, children }: { number: string; children: string }) {
+  return (
+    <div className="section-label">
+      <span className="section-label__number">{number}</span>
+      <span>{children}</span>
+    </div>
   )
+}
 
-  sectionsRef.current.forEach((section) => {
-    if (section) observer.observe(section)
-  })
-
-  return () => observer.disconnect()
-}, [])
-
-  const toggleTheme = () => {
-    setIsDark(!isDark)
-  }
+function ProjectPreview({ project }: { project: Project }) {
+  const paired = project.visuals.length > 1
 
   return (
-    <div className="min-h-screen bg-background text-foreground relative">
-      <nav className="fixed left-8 top-1/2 -translate-y-1/2 z-10 hidden lg:block">
-        <div className="flex flex-col gap-4">
-          {["intro", "experience", "work", "thoughts", "connect"].map((section) => (
-            <button
-              key={section}
-              onClick={() => document.getElementById(section)?.scrollIntoView({ behavior: "smooth" })}
-              className={`w-2 h-8 rounded-full transition-all duration-500 ${
-                activeSection === section ? "bg-foreground" : "bg-muted-foreground/30 hover:bg-muted-foreground/60"
-              }`}
-              aria-label={`Navigate to ${section}`}
-            />
-          ))}
-        </div>
-      </nav>
+    <div className={`project-preview ${paired ? "project-preview--paired" : ""}`}>
+      <div className="project-preview__grid">
+        {project.visuals.map((visual: ProjectVisual) => {
+        const isSvg = visual.src.endsWith(".svg")
 
-      <main className="max-w-4xl mx-auto px-8 lg:px-16">
-        <header
-          id="intro"
-          ref={(el) => (sectionsRef.current[0] = el)}
-          className="min-h-screen flex items-center opacity-0"
-        >
-          <div className="grid lg:grid-cols-5 gap-16 w-full">
-            <div className="lg:col-span-3 space-y-8">
-              <div className="space-y-2">
-                <div className="text-sm text-muted-foreground font-mono tracking-wider">PORTFOLIO / 2025</div>
-                <h1 className="text-6xl lg:text-7xl font-light tracking-tight">
-                  Kaushik
-                  <br />
-                  <span className="text-muted-foreground">Kumar</span>
-                </h1>
+        return (
+          <figure className="project-preview__item" key={visual.src}>
+            <div className={`project-preview__frame ${paired ? "project-preview__frame--square" : ""}`}>
+              <Image
+                src={visual.src}
+                alt={visual.alt}
+                fill
+                sizes={paired ? "(max-width: 720px) 44vw, 22vw" : "(max-width: 720px) 100vw, (max-width: 1279px) 85vw, 44vw"}
+                className="project-preview__image"
+                unoptimized={isSvg}
+              />
+            </div>
+            <figcaption className="project-preview__caption">{visual.caption}</figcaption>
+          </figure>
+        )
+        })}
+      </div>
+    </div>
+  )
+}
+
+function ProjectCard({ project }: { project: Project }) {
+  return (
+    <article className="project-card" data-reveal>
+      <div className="project-card__main">
+        <div className="project-card__copy">
+          <div className="project-card__index-row">
+            <span className="project-card__number">{project.number}</span>
+            <span className="project-card__discipline">{project.discipline}</span>
+          </div>
+
+          <div className="project-card__heading">
+            <h3>{project.title}</h3>
+            <p className="project-card__status">{project.status}</p>
+          </div>
+
+          <p className="project-card__summary">{project.summary}</p>
+
+          <ul className="project-highlights" aria-label={`${project.title} highlights`}>
+            {project.highlights.map((highlight) => (
+              <li key={highlight}>{highlight}</li>
+            ))}
+          </ul>
+
+          {project.metrics && (
+            <dl className={`project-metrics ${project.metrics.length > 2 ? "project-metrics--four" : ""}`}>
+              {project.metrics.map((metric) => (
+                <div className="project-metric" key={metric.label}>
+                  <dt>{metric.label}</dt>
+                  <dd>{metric.value}</dd>
+                  <p>{metric.context}</p>
+                </div>
+              ))}
+            </dl>
+          )}
+
+          <p className="project-limitation">{project.limitation}</p>
+
+          <ul className="technology-list" aria-label={`${project.title} technologies`}>
+            {project.technologies.map((technology) => (
+              <li key={technology}>{technology}</li>
+            ))}
+          </ul>
+
+          <div className="project-links">
+            <a href={project.repository} target="_blank" rel="noopener noreferrer">
+              Source code <ArrowUpRight size={15} aria-hidden="true" />
+            </a>
+            {project.liveDemo && (
+              <a href={project.liveDemo} target="_blank" rel="noopener noreferrer">
+                Live dashboard <ArrowUpRight size={15} aria-hidden="true" />
+              </a>
+            )}
+          </div>
+
+          <details className="project-details">
+            <summary>
+              Technical notes <ArrowDownRight size={15} aria-hidden="true" />
+            </summary>
+            <div className="project-details__body">
+              {project.caseStudy.map((item) => (
+                <div className="project-details__item" key={item.heading}>
+                  <h4>{item.heading}</h4>
+                  <p>{item.body}</p>
+                </div>
+              ))}
+            </div>
+          </details>
+        </div>
+
+        <ProjectPreview project={project} />
+      </div>
+    </article>
+  )
+}
+
+export default function Home() {
+  const year = new Date().getFullYear()
+
+  return (
+    <>
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
+      <SectionNavigation />
+
+      <main className="site-shell" id="main">
+        <header className="hero" id="intro" aria-labelledby="hero-title" data-reveal>
+          <div className="hero-grid">
+            <div className="hero-copy-block">
+              <p className="eyebrow">01 — INTRO · COMPUTER SCIENCE · AI / SOFTWARE</p>
+              <h1 id="hero-title">
+                Kaushik
+                <span>Kumar</span>
+              </h1>
+              <p className="hero-positioning">Building practical AI systems, from models to usable products.</p>
+              <p className="hero-description">
+                I’m a Computer Science student interested in Machine Learning, Deep Learning, Generative AI, and
+                Software Engineering. I enjoy turning technical ideas into useful applications—from model
+                experimentation to backend systems and deployment.
+              </p>
+
+              <div className="hero-meta">
+                <span>Chennai, India</span>
               </div>
 
-              <div className="space-y-6 max-w-md">
-                <p className="text-xl text-muted-foreground leading-relaxed">
-                  Aspiring software engineer crafting digital experiences at the intersection of
-                  <span className="text-foreground"> design</span>,<span className="text-foreground"> technology</span>,
-                  and
-                  <span className="text-foreground"> human behavior</span>.
-                </p>
-
-                <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                  <div className="flex items-center gap-2">
-                    <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-                    Available for work
-                  </div>
-                  <div>Chennai, Tamil Nadu</div>
-                </div>
-                <a
-                  href="https://drive.google.com/file/d/1YW5hf85BACfdCEyFwzZ3qMy8e6yykTvT/view?usp=drive_link"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 mt-4 px-4 py-2 text-sm text-muted-foreground hover:text-foreground border border-border rounded-lg hover:border-muted-foreground/50 transition-all duration-300"
-                >
-                  <span>View Resume</span>
-                  <svg
-                    className="w-4 h-4 transform group-hover:translate-x-1 transition-transform duration-300"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M17 8l4 4m0 0l-4 4m4-4H3"
-                    />
-                  </svg>
+              <div className="hero-actions">
+                <a className="button-link button-link--primary" href="#projects">
+                  View Selected Work <ArrowRight size={16} aria-hidden="true" />
+                </a>
+                <a className="button-link" href={resumePath} download="Kaushik-Kumar-Resume.pdf">
+                  Download Resume <ArrowDownRight size={16} aria-hidden="true" />
                 </a>
               </div>
             </div>
 
-            <div className="lg:col-span-2 flex flex-col justify-end space-y-8">
-              <div className="space-y-4">
-                <div className="text-sm text-muted-foreground font-mono">CURRENTLY</div>
-                <div className="space-y-2">
-                  <div className="text-foreground">Vellore Institute of Technology</div>
-                  <div className="text-muted-foreground">Chennai, Tamil Nadu</div>
-                  <div className="text-xs text-muted-foreground">2023 — Present</div>
-                </div>
+            <aside className="hero-aside" aria-label="Education and technical focus">
+              <div className="hero-aside__block">
+                <p className="eyebrow">CURRENTLY</p>
+                <h2>{education.institution}</h2>
+                <p>{education.degree}</p>
+                <p className="hero-aside__muted">
+                  {education.location} <span aria-hidden="true">·</span> {education.period}
+                </p>
+                <p className="hero-aside__muted">{education.cgpa}</p>
               </div>
 
-              <div className="space-y-4">
-                <div className="text-sm text-muted-foreground font-mono">FOCUS</div>
-                <div className="flex flex-wrap gap-2">
-                  {["C++","Python","React", "TypeScript", "Next.js", "Node.js", "AI/ML", "Javascript","Databases","RESTful APIs", "Git", "Github", "Postman", "DSA"].map((skill) => (
-                    <span
-                      key={skill}
-                      className="px-3 py-1 text-xs border border-border rounded-full hover:border-muted-foreground/50 transition-colors duration-300"
-                    >
-                      {skill}
-                    </span>
+              <div className="hero-aside__block">
+                <p className="eyebrow">FOCUS</p>
+                <div className="focus-groups">
+                  {focusGroups.map((group) => (
+                    <div className="focus-group" key={group.label}>
+                      <h3>{group.label}</h3>
+                      <p>{group.skills.join(" · ")}</p>
+                    </div>
                   ))}
                 </div>
               </div>
-            </div>
+            </aside>
           </div>
+          <a className="hero-scroll" href="#experience" aria-label="Scroll to experience">
+            <span>SCROLL TO EXPLORE</span>
+            <ArrowDownRight size={15} aria-hidden="true" />
+          </a>
         </header>
 
-        <section id="experience" ref={(el) => (sectionsRef.current[1] = el)} className="min-h-screen py-32 opacity-0">
-          <div className="space-y-16">
-            <div className="flex items-end justify-between">
-              <h2 className="text-4xl font-light">EXPERIENCE</h2>
-              <div className="text-sm text-muted-foreground font-semibold ml-4">My Journey 🚀</div>
-            </div>
-
-            <div className="space-y-12">
-              {[
-                {
-                  role: "Research Intern - Remote",
-                  company: "Samsung R&D Institute India",
-                  duration: "Aug 2025 - Present",
-                  description: "Selected to participate in Samsung PRISM, a research collaboration program with SRI-India engineers and VIT Chennai faculties. Working on a Computer Vision project: HDR → SDR image conversion for mobile devices, focusing on tone mapping and perceptual quality enhancement.Implementing and benchmarking deep learning–based tone mapping techniques with emphasis on efficiency for real-time mobile deployment.Conducting literature review and dataset preparation to analyze existing HDR/SDR methods and identify improvements.",
-                  tech: ["Deep Learning", "Computer Vision", "Image Signal Processing", "Tone Mapping", "Machine Learning", "OpenCV", "TensorFlow", "Python"],
-                },
-                // Add more experiences as needed
-              ].map((exp, index) => (
-                <div
-                  key={index}
-                  className="group grid lg:grid-cols-12 gap-8 py-8 border-b border-border/50 hover:border-border transition-colors duration-500"
-                >
-                  <div className="lg:col-span-3">
-                    <div className="text-foreground">{exp.company}</div>
-                    <div className="text-sm text-muted-foreground">{exp.duration}</div>
-                  </div>
-
-                  <div className="lg:col-span-6 space-y-3">
-                    <h3 className="text-xl font-medium">{exp.role}</h3>
-                    <p className="text-muted-foreground leading-relaxed">{exp.description}</p>
-                  </div>
-
-                  <div className="lg:col-span-3 flex flex-wrap gap-2 lg:justify-end">
-                    {exp.tech.map((tech) => (
-                      <span
-                        key={tech}
-                        className="px-2 py-1 text-xs font-semibold text-muted-foreground rounded group-hover:border-muted-foreground/50 transition-colors duration-500"
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
+        <section className="experience-section section-block" id="experience" aria-labelledby="experience-title">
+          <div className="section-heading" data-reveal>
+            <SectionLabel number="02">EXPERIENCE</SectionLabel>
+            <h2 id="experience-title">Research, built for real constraints.</h2>
           </div>
-        </section>
 
-        <section 
-          id="work" 
-          ref={(el) => (sectionsRef.current[2] = el)} 
-          className="min-h-screen py-16 md:py-32 opacity-0 w-full"
-        >
-          <div className="space-y-8 md:space-y-16">
-            <div className="flex items-end justify-between">
-              <h2 className="text-3xl md:text-4xl font-light">PROJECTS</h2>
-              <div className="text-sm text-muted-foreground font-semibold">Made with ♡</div>
+          <article className="experience-entry" data-reveal>
+            <div className="experience-entry__aside">
+              <p className="eyebrow">{experience.period}</p>
+              <h3>{experience.company}</h3>
+              <p>{experience.role}</p>
             </div>
 
-            <div className="space-y-8 md:space-y-12">
-              {[
-                {
-                  link: "https://github.com/KkaushikK18/AI-Driven-Risk-Prediction-Engine-for-Chronic-Care-Patients",
-                  projectTitle: "AI-Driven Risk Prediction Engine for Chronic Care Patients",
-                  projectType: "Personal Project", // (this replaced company)
-                  projectDescription: "An AI-powered risk prediction engine that forecasts the probability of clinical deterioration within 90 days for patients with chronic illnesses. Built on MIMIC-IV clinical data and validated with synthetic Synthea patients, this project combines advanced ML models with an interactive dashboard for clinician-friendly insights.",
-                  tech: ["XGBoost", "Random Forest", "Python", "Matplotlib", "Seaborn", "Synthea", "Flask"],
-                },
-                {
-                  link: "https://github.com/KkaushikK18/Credit-Score",
-                  projectTitle: "AI-Powered Alternative Credit Scoring System",
-                  projectType: "Hackathon Project", // (this replaced company)
-                  projectDescription: "Developed an AI-driven credit scoring system using ML models to assess financial trustworthiness.",
-                  tech: ["MERN", "FastAPI", "AI"],
-                },
-                {
-                  link: "https://github.com/KkaushikK18/BloodBond",
-                  projectTitle: "BloodBond – Blood Donation Tracking System",
-                  projectType: "Hackathon Project", // (this replaced company)
-                  projectDescription: " Developed a full-stack web app using MERN stack to streamline blood donation and requests at a single platform.",
-                  tech: ["MERN", "AI", "REST API"],
-                },
-                {
-                  link: "https://github.com/KkaushikK18/Job-Portal",
-                  projectTitle: "Job Portal Web App",
-                  projectType: "Personal Project", // (this replaced company)
-                  projectDescription: "Built a full-stack job portal using MERN stack, TypeScript, and Tailwind CSS.",
-                  tech: ["MERN", "Typescript", "Tailwind CSS"],
-                },
-                {
-                  link: "https://github.com/KkaushikK18/CryptoPlace",
-                  projectTitle: "CryptoPlace - A cryptocurrency Web App ",
-                  projectType: "Personal Project", // (this replaced company)
-                  projectDescription: " Developed a full-stack web app using MERN stack for real-time crypto prices and charts using external APIs.",
-                  tech: ["MERN", "Typescript", "Coingecko API"],
-                },
-              ].map((job, index) => (
-                <div
-                  key={index}
-                  className="group flex flex-col md:grid md:grid-cols-12 gap-4 md:gap-8 py-8 border-b border-border/50 hover:border-border transition-colors duration-500"
-                >
-                  <div className="lg:col-span-2 flex items-center">
-                  <a
-                    href={job.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-muted-foreground hover:text-foreground transition-colors duration-300"
-                  >
-                    <ExternalLink className="w-6 h-6" />
-                  </a>
-                </div>
-
-                  <div className="lg:col-span-6 space-y-3">
-                    <div>
-                      <h3 className="text-xl font-medium">{job.projectTitle}</h3>
-                      <div className="text-muted-foreground">{job.projectType}</div>
-                    </div>
-                    <p className="text-muted-foreground leading-relaxed max-w-lg">{job.projectDescription}</p>
-                  </div>
-
-                  <div className="lg:col-span-4 flex flex-wrap gap-2 lg:justify-end">
-                    {job.tech.map((tech) => (
-                      <span
-                        key={tech}
-                        className="px-2 py-1 text-xs font-semibold text-muted-foreground rounded group-hover:border-muted-foreground/50 transition-colors duration-500"
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section id="thoughts" ref={(el) => (sectionsRef.current[3] = el)} className="min-h-screen py-32 opacity-0">
-          <div className="space-y-16">
-            <h2 className="text-4xl font-light">ACHIEVEMENTS</h2>
-
-            <div className="grid lg:grid-cols-2 gap-8">
-              {[
-                {
-                  title: "Winners - AlgoConnect Hackathon 2025",
-                  excerpt: "Built BloodBond, a one-stop web application designed to make blood donation and inventory management more efficient, ensuring quick access to life-saving resources.",
-                  date: "Mar 2025",
-                  link: "https://www.linkedin.com/posts/kaushik-kumar-354532293_hackathonwinner-hackathonchampions-hackathonsuccess-activity-7304500942836547585-DYgv?utm_source=share&utm_medium=member_desktop&rcm=ACoAAEcXbnAB25A9NsQzmxUEoaZKw24gXEI-7f4",
-                },
-                {
-                  title: "AWS APAC Solutions Architecture",
-                  excerpt: "Completed the AWS APAC Solutions Architecture program, gaining expertise in designing scalable and secure cloud solutions using AWS services.",
-                  date: "Aug 2025",
-                  link: "https://drive.google.com/file/d/15B_SUvFlwpFEJwsIJMrNwu2g7gl7NlXG/view?usp=drive_link",
-                },
-                {
-                  title: "Python Programming Certification - Udemy",
-                  excerpt: "Completed a comprehensive Python programming course on Udemy, covering fundamentals to advanced topics including data structures, OOP, and web development.",
-                  date: "July 2025",
-                  link: "https://drive.google.com/file/d/1SnqtAVHwzRJrfqADJrOrn0a4vO0I9xM1/view?usp=sharing",
-                },
-                {
-                  title: "Hack With India - Participation Certificate",
-                  excerpt: "Participated in Hack With India, collaborating with a team to develop innovative solutions addressing real-world challenges using technology.",
-                  date: "Apr 2025",
-                  link: "https://drive.google.com/file/d/18pcy0lE28OZKlzd1l6X7TQLZycuKL0HP/view?usp=drive_link",
-                },
-              ].map((post, index) => (
-                <article
-                  key={index}
-                  className="group p-8 border border-border rounded-lg hover:border-muted-foreground/50 transition-all duration-500 hover:shadow-lg cursor-pointer"
-                >
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between text-xs text-muted-foreground font-mono">
-                    <span>{post.date}</span>
-                  </div>
-
-                    <h3 className="text-xl font-medium group-hover:text-muted-foreground transition-colors duration-300">
-                      {post.title}
-                    </h3>
-
-                    <p className="text-muted-foreground leading-relaxed">{post.excerpt}</p>
-
-                    
-                      <a
-                        href={post.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-2 text-sm text-muted-foreground group-hover:text-foreground transition-colors duration-300"
-                      >
-                      <svg
-                        className="w-4 h-4 transform group-hover:translate-x-1 transition-transform duration-300"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M17 8l4 4m0 0l-4 4m4-4H3"
-                        />
-                      </svg>
-                      </a>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section id="connect" ref={(el) => (sectionsRef.current[4] = el)} className="py-32 opacity-0">
-          <div className="grid lg:grid-cols-2 gap-16">
-            <div className="space-y-8">
-              <h2 className="text-4xl font-light">Let's Connect</h2>
-
-              <div className="space-y-6">
-                <p className="text-xl text-muted-foreground leading-relaxed">
-                  Always interested in new opportunities, collaborations, and conversations about technology and design.
-                </p>
-
-                <div className="space-y-4">
-                  <Link
-                    href="mailto:jordan@example.com"
-                    className="group flex items-center gap-3 text-foreground hover:text-muted-foreground transition-colors duration-300"
-                  >
-                    <span className="text-lg">kaushikk06703@gmail.com</span>
-                    <svg
-                      className="w-5 h-5 transform group-hover:translate-x-1 transition-transform duration-300"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                    </svg>
-                  </Link>
-                </div>
-              </div>
-            </div>
-
-            <div className="space-y-8">
-              <div className="text-sm text-muted-foreground font-mono">ELSEWHERE</div>
-
-              <div className="grid grid-cols-2 gap-4">
-                {[
-                  { name: "GitHub", handle: "@KkaushikK18", url: "https://github.com/KkaushikK18" },
-                  { name: "Twitter", handle: "@NeonKernel", url: "https://x.com/NeonKernel" },
-                  { name: "LinkedIn", handle: "Kaushik Kumar", url: "https://www.linkedin.com/in/kaushik-kumar-354532293/" },
-                  { name: "Phone", handle: "+91-8709554808", url: "tel:+918709554808" },
-                ].map((social) => (
-                  <Link
-                    key={social.name}
-                    href={social.url}
-                    className="group p-4 border border-border rounded-lg hover:border-muted-foreground/50 transition-all duration-300 hover:shadow-sm"
-                  >
-                    <div className="space-y-2">
-                      <div className="text-foreground group-hover:text-muted-foreground transition-colors duration-300">
-                        {social.name}
-                      </div>
-                      <div className="text-sm text-muted-foreground">{social.handle}</div>
-                    </div>
-                  </Link>
+            <div className="experience-entry__content">
+              <p className="experience-entry__intro">{experience.introduction}</p>
+              <ul className="contribution-list">
+                {experience.contributions.map((contribution) => (
+                  <li key={contribution}>{contribution}</li>
                 ))}
-              </div>
+              </ul>
+              <ul className="technology-list" aria-label="Samsung internship focus">
+                {experience.focus.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          </article>
+        </section>
+
+        <aside className="now-strip" aria-labelledby="now-title" data-reveal>
+          <div className="now-strip__heading">
+            <p className="eyebrow">NOW</p>
+            <h2 id="now-title">A small snapshot.</h2>
+          </div>
+          <dl className="now-list">
+            <div>
+              <dt>Current</dt>
+              <dd>{now.current}</dd>
+            </div>
+            <div>
+              <dt>Building</dt>
+              <dd>{now.building}</dd>
+            </div>
+            <div>
+              <dt>Exploring</dt>
+              <dd>{now.exploring}</dd>
+            </div>
+          </dl>
+        </aside>
+
+        <section className="projects-section section-block" id="projects" aria-labelledby="projects-title">
+          <div className="section-heading" data-reveal>
+            <SectionLabel number="03">SELECTED WORK</SectionLabel>
+            <div className="section-heading__title-row">
+              <h2 id="projects-title">Systems with a point of view.</h2>
+              <p>Models, infrastructure, and the product surface around them.</p>
+            </div>
+          </div>
+
+          <div className="project-list">
+            {projects.map((project) => (
+              <ProjectCard project={project} key={project.number} />
+            ))}
+          </div>
+        </section>
+
+        <section className="recognition-section section-block" id="recognition" aria-labelledby="recognition-title">
+          <div className="section-heading" data-reveal>
+            <SectionLabel number="04">RECOGNITION</SectionLabel>
+            <h2 id="recognition-title">A few meaningful milestones.</h2>
+          </div>
+
+          <ol className="recognition-list">
+            {recognition.map((item, index) => (
+              <li className="recognition-item" key={item.title} data-reveal>
+                <span className="recognition-item__number">0{index + 1}</span>
+                <h3>{item.title}</h3>
+                <p>{item.distinction}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="contact-section section-block" id="contact" aria-labelledby="contact-title">
+          <div className="section-heading" data-reveal>
+            <SectionLabel number="05">CONTACT</SectionLabel>
+            <h2 id="contact-title">Let’s build something useful.</h2>
+            <p className="contact-intro">
+              Interested in AI/ML, Applied AI, backend, and software engineering opportunities.
+            </p>
+          </div>
+
+          <div className="contact-grid" data-reveal>
+            <div className="contact-email-block">
+              <p className="eyebrow">EMAIL</p>
+              <a className="contact-email" href={`mailto:${emailAddress}`}>
+                {emailAddress} <ArrowUpRight size={18} aria-hidden="true" />
+              </a>
+              <CopyEmailButton email={emailAddress} />
+            </div>
+
+            <div className="contact-links-block">
+              <p className="eyebrow">ELSEWHERE</p>
+              <ul className="contact-links">
+                {contactLinks.map((link) => (
+                  <li key={link.label}>
+                    <a href={link.href} target="_blank" rel="noopener noreferrer">
+                      <span>{link.label}</span>
+                      <span className="contact-links__value">{link.value}</span>
+                      <ArrowUpRight size={15} aria-hidden="true" />
+                    </a>
+                  </li>
+                ))}
+                <li>
+                  <a href={resumePath} download="Kaushik-Kumar-Resume.pdf">
+                    <span>Resume</span>
+                    <span className="contact-links__value">PDF download</span>
+                    <ArrowDownRight size={15} aria-hidden="true" />
+                  </a>
+                </li>
+              </ul>
             </div>
           </div>
         </section>
 
-        <footer className="py-16 border-t border-border">
-          <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-8">
-            <div className="space-y-2">
-              <div className="text-sm text-muted-foreground">© 2025 Kaushik Kumar. ♡ .</div>
-              <div className="text-xs font-semibold text-muted-foreground">Always learning. Always building.</div>
-            </div>
-
-            <div className="flex items-center gap-4">
-              <button
-                onClick={toggleTheme}
-                className="group p-3 rounded-lg border border-border hover:border-muted-foreground/50 transition-all duration-300"
-                aria-label="Toggle theme"
-              >
-                {isDark ? (
-                  <svg
-                    className="w-4 h-4 text-muted-foreground group-hover:text-foreground transition-colors duration-300"
-                    fill="currentColor"
-                    viewBox="0 0 20 20"
-                  >
-                    <path
-                      fillRule="evenodd"
-                      d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z"
-                      clipRule="evenodd"
-                    />
-                  </svg>
-                ) : (
-                  <svg
-                    className="w-4 h-4 text-muted-foreground group-hover:text-foreground transition-colors duration-300"
-                    fill="currentColor"
-                    viewBox="0 0 20 20"
-                  >
-                    <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" />
-                  </svg>
-                )}
-              </button>
-
-              <button
-                onClick={() =>
-                  window.open(
-                    "https://wa.me/+918709554808?text=Hi%20Kaushik!%20I%20saw%20your%20portfolio%20and%20wanted%20to%20connect.",
-                    "_blank"
-                  )
-                }
-                className="group p-3 rounded-lg border border-border hover:border-muted-foreground/50 transition-all duration-300"
-              >
-                <svg
-                  className="w-4 h-4 text-muted-foreground group-hover:text-foreground transition-colors duration-300"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
-                  />
-                </svg>
-              </button>
-            </div>
-          </div>
+        <footer className="site-footer">
+          <p>© {year} Kaushik Kumar</p>
+          <a href="#intro">
+            Back to top <ArrowUpRight size={14} aria-hidden="true" />
+          </a>
         </footer>
       </main>
-
-      <div className="fixed bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-background via-background/80 to-transparent pointer-events-none"></div>
-    </div>
+    </>
   )
 }
