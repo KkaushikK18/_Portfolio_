@@ -60,6 +60,8 @@ export type ProjectVisual = {
   src: string
   alt: string
   caption: string
+  aspectRatio?: number
+  fullSizeLabel?: string
 }
 
 export type ProjectMetric = {
@@ -96,8 +98,10 @@ export const projects: Project[] = [
     visuals: [
       {
         src: "/projects/riskstream-architecture.svg",
-        alt: "Architecture illustration showing validated transaction data flowing through point-in-time features and model training into a FastAPI scoring service, PostgreSQL, Redis, Redpanda, Prometheus, and Grafana.",
+        alt: "Architecture illustration showing validated transaction data and point-in-time features feeding model training, followed by a local FastAPI scoring service connected to PostgreSQL, Redis, Redpanda, Prometheus, and Grafana.",
+        aspectRatio: 1.6,
         caption: "System map · architecture illustration based on the repository documentation",
+        fullSizeLabel: "View full-size diagram",
       },
     ],
     technologies: [
@@ -164,8 +168,10 @@ export const projects: Project[] = [
     visuals: [
       {
         src: "/projects/text2sql-architecture.svg",
-        alt: "Architecture illustration of a four-node LangGraph workflow using query reformulation, dual FAISS retrieval, a business glossary, SQL validation, a 19-table database, and a React analytics dashboard.",
+        alt: "Architecture illustration showing a four-node LangGraph workflow, four schema-retrieval layers, SQL validation, a 19-table benchmark database, and a React analytics dashboard.",
+        aspectRatio: 1.6,
         caption: "System map · architecture illustration based on the repository README",
+        fullSizeLabel: "View full-size diagram",
       },
     ],
     technologies: [

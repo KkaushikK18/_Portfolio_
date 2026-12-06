@@ -30,23 +30,42 @@ function ProjectPreview({ project }: { project: Project }) {
     <div className={`project-preview ${paired ? "project-preview--paired" : ""}`}>
       <div className="project-preview__grid">
         {project.visuals.map((visual: ProjectVisual) => {
-        const isSvg = visual.src.endsWith(".svg")
+          const isSvg = visual.src.endsWith(".svg")
 
-        return (
-          <figure className="project-preview__item" key={visual.src}>
-            <div className={`project-preview__frame ${paired ? "project-preview__frame--square" : ""}`}>
-              <Image
-                src={visual.src}
-                alt={visual.alt}
-                fill
-                sizes={paired ? "(max-width: 720px) 44vw, 22vw" : "(max-width: 720px) 100vw, (max-width: 1279px) 85vw, 44vw"}
-                className="project-preview__image"
-                unoptimized={isSvg}
-              />
-            </div>
-            <figcaption className="project-preview__caption">{visual.caption}</figcaption>
-          </figure>
-        )
+          return (
+            <figure className="project-preview__item" key={visual.src}>
+              <div
+                className={`project-preview__frame ${paired ? "project-preview__frame--square" : ""}`}
+                style={visual.aspectRatio ? { aspectRatio: visual.aspectRatio } : undefined}
+              >
+                <Image
+                  src={visual.src}
+                  alt={visual.alt}
+                  fill
+                  sizes={
+                    paired
+                      ? "(max-width: 720px) 44vw, 22vw"
+                      : "(max-width: 720px) 100vw, (max-width: 1279px) 90vw, 30rem"
+                  }
+                  className="project-preview__image"
+                  unoptimized={isSvg}
+                />
+              </div>
+              <figcaption className="project-preview__caption">
+                <span>{visual.caption}</span>
+                {visual.fullSizeLabel && (
+                  <a
+                    href={visual.src}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${visual.fullSizeLabel} for ${project.title} (opens in a new tab)`}
+                  >
+                    {visual.fullSizeLabel} <ArrowUpRight size={12} aria-hidden="true" />
+                  </a>
+                )}
+              </figcaption>
+            </figure>
+          )
         })}
       </div>
     </div>

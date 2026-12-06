@@ -733,11 +733,31 @@
 }
 
 .project-preview__caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 0.75rem;
   margin-top: 0.45rem;
   color: var(--muted-foreground);
   font-family: var(--font-mono);
   font-size: 0.59rem;
   line-height: 1.5;
+}
+
+.project-preview__caption a {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.2rem;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+  transition: color 180ms ease;
+}
+
+.project-preview__caption a:hover,
+.project-preview__caption a:focus-visible {
+  color: var(--foreground);
 }
 
 .recognition-list {
@@ -1113,8 +1133,8 @@
 
 @media (min-width: 1280px) {
   .project-card__main {
-    grid-template-columns: minmax(0, 1.08fr) minmax(20rem, 0.92fr);
-    gap: 2.5rem;
+    grid-template-columns: minmax(0, 0.9fr) minmax(22rem, 1.1fr);
+    gap: 2rem;
     align-items: start;
   }
 
